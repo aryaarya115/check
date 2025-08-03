@@ -1,48 +1,39 @@
-"use client"
-import { UserButton } from '@clerk/nextjs'
-import Image from 'next/image'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import React, { useEffect } from 'react'
+import { Lightbulb, Volume2 } from 'lucide-react'
+import React from 'react'
 
-function Header() {
-
-    const path=usePathname();
-    useEffect(()=>{
-        console.log(path)
-    },[])
-
-  return (
-    <div className='flex p-4 items-center justify-between bg-secondary shadow-sm'>
-        <Image src={'/logo.svg'} width={160} height={100} alt='logo' />
-        <ul className='hidden md:flex gap-6'>
-          <Link href={"/dashboard"}>
-            <li className={`hover:text-primary hover:font-bold transition-all
-            cursor-pointer
-            ${path=='/dashboard'&&'text-primary font-bold'}
-            `}
-            
-            >Dashboard</li>
-            </Link>
-            
-            <li className={`hover:text-primary hover:font-bold transition-all
-            cursor-pointer
-            ${path=='/dashboard/questions'&&'text-primary font-bold'}
-            `}>Questions</li>
-              <Link href={"/dashboard/upgrade"}>
-            <li className={`hover:text-primary hover:font-bold transition-all
-            cursor-pointer
-            ${path=='/dashboard/upgrade'&&'text-primary font-bold'}
-            `}>Upgrade</li>
-            </Link>
-            <li className={`hover:text-primary hover:font-bold transition-all
-            cursor-pointer
-            ${path=='/dashboard/how'&&'text-primary font-bold'}
-            `}>How it Works?</li>
-        </ul>
-        <UserButton/>
+function QuestionsSection({mockInterviewQuestion,activeQuestionIndex}) {
+ 
+    
+    const textToSpeach=(text)=>{
+        if('speechSynthesis' in window){
+            const speech=new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(speech)
+        }
+        else{
+            alert('Sorry, Your browser does not support text to speech')
+        }
+    }
+    return mockInterviewQuestion&&(
+    <div className='p-5 border rounded-lg my-10'>
+        <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5'>
+            {mockInterviewQuestion&&mockInterviewQuestion.map((question,index)=>(
+                <h2 className={`p-2 border rounded-full
+                text-xs md:text-sm text-center cursor-pointer
+                ${activeQuestionIndex==index&&'bg-primary text-white'}`}>Question #{index+1}</h2>
+            ))}
+        </div>
+        <h2 className='my-5 text-md md:text-lg'>{mockInterviewQuestion[activeQuestionIndex]?.question}</h2>
+        <Volume2 className='cursor-pointer' onClick={()=>textToSpeach(mockInterviewQuestion[activeQuestionIndex]?.question)} />
+        
+        <div className='border rounded-lg p-5 bg-blue-100 mt-20 '>
+            <h2 className='flex gap-2 items-center text-primary'> 
+                <Lightbulb/>
+                <strong>Note:</strong>
+            </h2>
+            <h2 className='text-sm text-primary my-2'>{process.env.NEXT_PUBLIC_QUESTION_NOTE}</h2>
+        </div>
     </div>
   )
 }
 
-export default Header
+export default QuestionsSection
